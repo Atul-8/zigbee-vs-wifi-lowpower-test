@@ -1,0 +1,135 @@
+{
+  "schema_version": 1,
+  "generator": "tools/gen_configs.py",
+  "source": {
+    "path": "experiment.yaml",
+    "sha256": "51afd8389f6c7203cb3fbdda6578c0b797d9565971431ae9c69b06ac80d25d21"
+  },
+  "outputs": {
+    "firmware-zigbee/main/experiment_config.h": {
+      "sha256": "1fe2f9c21d7034f2159e324885ffe00218457d9b724acffe4b900b69a8d1a82b"
+    },
+    "firmware-esphome/packages/experiment.generated.yaml": {
+      "sha256": "1d654babbbe8d759bccb504325b83568095ddd8e41431e0957ff6b2d98b37b00"
+    }
+  },
+  "resolved": {
+    "board": "seeed_xiao_esp32c5",
+    "sensor": "grove_bme680",
+    "i2c": {
+      "sda_gpio": 9,
+      "scl_gpio": 10,
+      "frequency_hz": 100000,
+      "address": "0x76"
+    },
+    "sample_interval_ms": 60000,
+    "gas_interval_ms": 60000,
+    "report_interval_ms": 60000,
+    "warmup_samples": 3,
+    "window_ms": 600000,
+    "oversampling": {
+      "temperature": 8,
+      "pressure": 4,
+      "humidity": 4
+    },
+    "iir_filter": 3,
+    "heater": {
+      "enabled": true,
+      "temperature_c": 320,
+      "duration_ms": 150
+    },
+    "environment": {
+      "wifi_band": "2.4GHz",
+      "ap_channel": 1,
+      "ap_bw_mhz": 20,
+      "dtim": 1,
+      "ambient_c": 25.0,
+      "zigbee_channel": 15
+    },
+    "measurement": {
+      "window_s": 600,
+      "settle_before_window_s": 180,
+      "replicates": 2,
+      "order": [
+        "ZB0",
+        "ESP0",
+        "ZB1",
+        "ESP1",
+        "ESP1",
+        "ZB1",
+        "ESP0",
+        "ZB0"
+      ]
+    },
+    "variants": {
+      "ZB0": {
+        "protocol": "zigbee",
+        "role": "baseline",
+        "power_save": false,
+        "rx_on_when_idle": true,
+        "tickless_idle": false,
+        "keep_alive_ms": 3000,
+        "cpu_min_mhz": 160,
+        "cpu_max_mhz": 160,
+        "console": "none",
+        "log_level": "none",
+        "pm_enable": false
+      },
+      "ZB1": {
+        "protocol": "zigbee",
+        "role": "sleepy_end_device",
+        "power_save": true,
+        "rx_on_when_idle": false,
+        "tickless_idle": true,
+        "keep_alive_ms": 5000,
+        "cpu_min_mhz": 160,
+        "cpu_max_mhz": 160,
+        "console": "none",
+        "log_level": "none",
+        "pm_enable": true
+      },
+      "ESP0": {
+        "protocol": "esphome",
+        "role": "baseline",
+        "power_save_mode": "none",
+        "power_management": false,
+        "platform": "none",
+        "enable_light_sleep": false,
+        "cpu_min_mhz": 160,
+        "cpu_max_mhz": 160,
+        "logger": "none",
+        "web_server": false,
+        "ota": false
+      },
+      "ESP1": {
+        "protocol": "esphome",
+        "role": "wifi_light_sleep",
+        "power_save_mode": "light",
+        "power_management": true,
+        "platform": "esp32_power_management",
+        "enable_light_sleep": true,
+        "cpu_min_mhz": 160,
+        "cpu_max_mhz": 160,
+        "logger": "none",
+        "web_server": false,
+        "ota": false
+      },
+      "ESP1b": {
+        "protocol": "esphome",
+        "role": "deep_sleep_pilot",
+        "power_save_mode": "none",
+        "power_management": false,
+        "platform": "none",
+        "enable_light_sleep": false,
+        "cpu_min_mhz": 160,
+        "cpu_max_mhz": 160,
+        "deep_sleep": true,
+        "run_duration_s": 10,
+        "sleep_duration_s": 50,
+        "logger": "none",
+        "web_server": false,
+        "ota": false
+      }
+    }
+  }
+}

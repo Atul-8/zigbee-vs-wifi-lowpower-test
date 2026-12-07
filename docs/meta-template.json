@@ -1,0 +1,49 @@
+{
+  "_comment": "每格运行的元数据模板。复制到 runs/<run_id>/meta.json 后逐项填写；analyze.py 只读取 variant/replicate/meter/supply_v/notes/window_start_s/window_end_s/epoch_start_s，其余字段供 V3/V4/V6 人工核对与追溯，未知字段会被忽略。",
+  "_window_hint": "标准路径：window_start_s=0, window_end_s=600（采集 600 s）。异常路径（切换电源导致复位、采集 780 s）：window_start_s=180, window_end_s=780。两字段必须同时给或同时省略。",
+
+  "run_id": "2026-12-08-zb1-r1",
+  "variant": "zb1",
+  "replicate": 1,
+  "seq": 3,
+
+  "started_at": "2026-12-08T14:02:11+08:00",
+  "ended_at": "2026-12-08T14:13:40+08:00",
+  "usb_off_at": "2026-12-08T14:11:40+08:00",
+
+  "meter": "ppk2",
+  "meter_mode": "ampere",
+  "meter_sr_hz": 10000,
+  "meter_noise_ua": null,
+  "meter_range": "auto",
+
+  "supply_v": 3.8,
+  "v_bat": 3.8,
+  "i_limit_ma": 200,
+
+  "window_start_s": 0,
+  "window_end_s": 600,
+  "epoch_start_s": null,
+  "warmup_s": 180,
+  "window_s": 600,
+  "reboot_during_run": false,
+
+  "env_start": { "t_c": 25.0, "rh": 45 },
+  "env_end": { "t_c": 25.2, "rh": 46 },
+
+  "ap_ssid": "lab-2g",
+  "ap_channel": 1,
+  "ap_bw_mhz": 20,
+  "dtim": 1,
+  "zb_channel": 15,
+  "zb_parent": "0x0000",
+  "poll_ms": 5000,
+
+  "fw_repo": "firmware-zigbee",
+  "fw_commit": "0000000",
+  "config_hash": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+  "idf_version": "v6.1.x",
+  "esphome_version": null,
+
+  "notes": ""
+}

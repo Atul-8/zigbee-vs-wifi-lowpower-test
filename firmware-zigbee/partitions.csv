@@ -1,0 +1,12 @@
+# Partition table for the Zigbee env-sensor firmware (8 MB flash).
+# Offsets are left empty so the build system lays the partitions out back to back.
+# Taken from the reference project (Temperature_Humidity_HA) and re-sized for an
+# 8 MB part; `zb_fct` is kept for parity with the reference table (the 2.1.0
+# esp-zigbee-lib does not reference it, so it is harmless headroom).
+#
+# Name,   Type, SubType, Offset,  Size, Flags
+nvs,        data, nvs,      ,        0x6000,
+otadata,    data, ota,      ,        0x2000,
+phy_init,   data, phy,      ,        0x1000,
+factory,    app,  factory,  ,        1536K,
+zb_fct,     data, fat,      ,        4K,

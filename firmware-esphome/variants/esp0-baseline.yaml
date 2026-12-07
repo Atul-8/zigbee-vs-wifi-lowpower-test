@@ -1,0 +1,20 @@
+# ESP0 — 常供电基线（主表）
+#
+# 功耗策略：无任何省电机制
+#   * wifi.power_save_mode: none   （ESPHome 默认是 light，必须显式关闭）
+#   * 不启用 power_management（esp32_power_management 平台）→ 不进入 light sleep、不降频
+#   * 无 logger / web_server / ota
+# 其余（ESP32 平台、API、BME680 采样/上报）与 ESP1 完全一致；差异由
+# scripts/check_variants.py 断言，只允许出现在 wifi.power_save_mode 与
+# power_management 两处。
+
+packages:
+  base: !include ../common/base.yaml
+  experiment: !include ../packages/experiment.generated.yaml
+
+esphome:
+  name: esp0-baseline
+  friendly_name: ESP0 Baseline
+
+wifi:
+  power_save_mode: none

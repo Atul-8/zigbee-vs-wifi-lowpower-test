@@ -1,0 +1,41 @@
+# DEBUG overlay fragment -- NEVER use this for metering runs.
+#
+# Purpose: joining / interview troubleshooting only (ZHA interview, coordinator
+# re-pairing). It re-enables a console and INFO logs so the boot log can be read
+# over the XIAO ESP32-C5 USB-Serial/JTAG port.
+#
+# Usage (appended AFTER the variant fragment, so it wins):
+#   build.ps1 -Variant zb1 -Debug        -> build/zb1-debug
+#   ./build.sh zb0 --debug               -> build/zb0-debug
+#   idf.py -B build/zb1-debug \
+#     -D SDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.defaults.zb1;sdkconfig.defaults.debug" \
+#     -D IDF_TARGET=esp32c5 build
+#
+# Power numbers from a debug build are INVALID (console UART/USJ traffic and the
+# log machinery both keep the CPU awake).
+
+#
+# Console on the native USB-Serial/JTAG peripheral (GPIO24/25 on the XIAO ESP32-C5,
+# the same port used for flashing). Do not use UART0: its pins are not wired.
+#
+# CONFIG_ESP_CONSOLE_NONE is not set
+CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG=y
+CONFIG_ESP_CONSOLE_SECONDARY_NONE=y
+
+#
+# Logs back on, plus the Zigbee stack's own log tags.
+#
+CONFIG_LOG_DEFAULT_LEVEL_INFO=y
+CONFIG_LOG_MAXIMUM_LEVEL_DEBUG=y
+
+#
+# Keep the panic handler output readable over USB-Serial/JTAG.
+#
+CONFIG_ESP_SYSTEM_PANIC_PRINT_REBOOT=y
+
+#
+# Zigbee stack debug mode: enables ZBOSS internal trace (beacon scan, network
+# discovery, steer decisions) over the console, so a PC-side tool can show which
+# coordinators/networks are around and whether they are permit-open.
+#
+CONFIG_ZB_DEBUG_MODE=y

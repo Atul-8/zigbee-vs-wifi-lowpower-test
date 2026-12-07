@@ -1,0 +1,32 @@
+# ESP1 — 低功耗（主表）
+#
+# 功耗策略：
+#   * wifi.power_save_mode: light  （DTIM-based Wi-Fi 省电）
+#   * power_management: platform: esp32_power_management
+#     → enable_light_sleep（官方标准用法；不设 min_frequency，用默认晶振，
+#       否则 C5 的 40MHz 不能被 48MHz 晶振整除会导致 esp_pm_configure 失败、
+#       整个 light sleep 失效）
+#     （2026.11 里它是 power_management 域下的平台，不是顶层组件；
+#       顶层 `esp32_power_management:` 会报 “no CONFIG_SCHEMA”）
+#   * 无 logger / web_server / ota
+# 除功耗策略外与 ESP0 完全一致（同一 BME680 采样/上报参数，同一个生成包）。
+#
+# 说明：enable_light_sleep 在 ESP32-C5 上会自动带出 power_down_peripherals: true
+# （C5 属 TOP power domain 变体）与 idle_time_before_sleep: 3，这些都是该平台
+# 的默认值，README「风险」一节有说明。
+
+packages:
+  base: !include ../common/base.yaml
+  experiment: !include ../packages/experiment.generated.yaml
+
+esphome:
+  name: esp1-light-sleep
+  friendly_name: ESP1 Light Sleep
+
+wifi:
+  power_save_mode: light
+
+power_management:
+  - platform: esp32_power_management
+    enable_light_sleep: true
+    max_frequency: 160MHz

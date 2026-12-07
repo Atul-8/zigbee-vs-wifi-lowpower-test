@@ -1,0 +1,58 @@
+# =============================================================================
+# firmware-esphome / common/base.yaml
+#
+# 共享段（被 variants/*.yaml 通过 packages: 引入）：
+#   - ESPHome 核心元信息
+#   - ESP32-C5 平台（board / framework / flash / CPU / sdkconfig）
+#   - API
+#   - Wi-Fi 公共项（不含 power_save_mode —— 那是实验自变量，放在各变体里）
+#
+# 受控变量纪律：
+#   * logger 走 USB_SERIAL_JTAG（可观测性；不占 UART0）。注意 logger INFO 会引入
+#     串口开销，正式计量时不生效的噪声需在报告标注。
+#   * 本文件不得包含 web_server / ota。
+#   * 本文件不得包含 i2c / sensor / bme680 —— 传感器只允许出现在
+#     packages/experiment.generated.yaml（由 umbrella 的 tools/gen_configs.py 生成）。
+#   * 变体文件优先级高于包文件；变体只允许改：wifi.power_save_mode、
+#     power_management（platform: esp32_power_management）、deep_sleep（ESP1b）
+#     与 esphome.name/friendly_name。
+# =============================================================================
+
+esphome:
+  # 变体各自提供 name / friendly_name（包合并时变体优先）
+  min_version: 2026.11.0
+  project:
+    name: zigbee_vs_esphome.esphome
+    version: "1.0.0"
+
+esp32:
+  # C5 needs seeed_xiao_esp32c5 board + 8MB flash
+  # + Wi-Fi HE / 5GHz 的 sdkconfig 选项
+  board: seeed_xiao_esp32c5
+  framework:
+    type: esp-idf
+    # 2026.11 起 sdkconfig_options 从 esp32: 顶层移动到 framework: 下
+    # （旧写法会报 "[sdkconfig_options] is an invalid option for [esp32]"）
+    sdkconfig_options:
+      CONFIG_SOC_WIFI_HE_SUPPORT: "y"
+      CONFIG_ESP_WIFI_11AX_SUPPORT: "y"
+      CONFIG_SOC_WIFI_SUPPORT_5G: "y"
+  flash_size: 8MB
+  cpu_frequency: 160MHz
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  fast_connect: true
+  reboot_timeout: 0s
+  # connect to a 5 GHz AP; see README「band_mode 说明」
+  band_mode: 5GHz
+
+api:
+  encryption:
+    key: !secret api_encryption_key
+  reboot_timeout: 0s
+
+logger:
+  level: INFO
+  hardware_uart: USB_SERIAL_JTAG

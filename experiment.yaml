@@ -1,0 +1,149 @@
+# experiment.yaml — 受控变量唯一事实源（Single Source of Truth）
+#
+# 所有固件生成物、校验与文档数值都以本文件为准。修改后必须执行：
+#   python tools/gen_configs.py      # 重新生成
+#   python tools/check_parity.py     # 零漂移校验
+#   python -m unittest discover -s tools/tests -v
+#
+# 生成物：
+#   firmware-zigbee/main/experiment_config.h
+#   firmware-esphome/packages/experiment.generated.yaml
+#   generated/parity.json
+#
+# 实验目标：同一块 XIAO ESP32-C5 + Grove BME680，在完全相同的气象采样/上报
+# 节奏下，比较 Zigbee 与 ESPHome(Wi-Fi) 的 10 分钟窗口平均功耗。
+# 实验未开始前，本文件中的数值是设计值，不是实测值。
+
+schema_version: 1
+
+hardware:
+  board: seeed_xiao_esp32c5
+  sensor: grove_bme680
+  i2c:
+    sda_gpio: 9           # XIAO D9 / GPIO9 (user wiring D9=SDA)
+    scl_gpio: 10          # XIAO D10 / GPIO10 (user wiring D10=SCL)
+    frequency_hz: 100000  # 100 kHz
+    address: 0x76         # Grove BME680 默认地址（部分批次 0x77）
+  supply:
+    voltage_v: 3.8        # BAT 供电路径设计电压
+    entry: BAT            # 从 BAT 焊盘供电，不经 USB
+    usb_connected: false  # 计量时必须断开 USB 数据/供电线
+
+sensor:
+  mode: forced            # BME680 forced mode：测完即睡，两侧一致
+  oversampling:
+    temperature: 8        # 8X
+    pressure: 4           # 4X
+    humidity: 4           # 4X
+  iir_filter: 3           # 3X
+  heater:
+    enabled: true
+    temperature_c: 320
+    duration_ms: 150
+  warmup_samples: 3       # 60 s x 3 = 180 s，丢弃前 3 个样本
+  sample_interval_s: 60
+
+report:
+  interval_s: 60          # 每 60 s 上报一次（与采样同拍）
+  values:
+    - temperature
+    - humidity
+    - pressure
+    - gas_resistance
+  on_change: false        # 固定周期上报，不做变化触发
+
+measurement:
+  window_s: 600           # 10 分钟计量窗口
+  settle_before_window_s: 180  # = warmup_samples * sample_interval_s
+  replicates: 2
+  # 2x2 主表、每个变体 2 次、随机化后的固定执行顺序；ESP1b 只做 pilot，不进主表
+  order:
+    - ZB0
+    - ESP0
+    - ZB1
+    - ESP1
+    - ESP1
+    - ZB1
+    - ESP0
+    - ZB0
+
+environment:
+  wifi_band: "2.4GHz"     # 与 Zigbee 2.4 GHz 信道条件对齐
+  ap_channel: 1
+  ap_bw_mhz: 20
+  dtim: 1
+  ambient_c: 25
+  zigbee_channel: 15
+
+# 每个变体的功耗策略。ZB* 由 sdkconfig.defaults.zb0/.zb1 落地，
+# ESP* 由 firmware-esphome/variants/esp*.yaml 落地。
+variants:
+  ZB0:
+    protocol: zigbee
+    role: baseline
+    power_save: false
+    rx_on_when_idle: true
+    tickless_idle: false
+    keep_alive_ms: 3000
+    cpu_min_mhz: 160
+    cpu_max_mhz: 160
+    console: none
+    log_level: none
+    pm_enable: false
+  ZB1:
+    protocol: zigbee
+    role: sleepy_end_device
+    power_save: true
+    rx_on_when_idle: false
+    tickless_idle: true
+    keep_alive_ms: 5000
+    # No DFS: the CPU stays at the boot frequency and the only power-saving mechanism is
+    # automatic light sleep - exactly the official esp-zigbee-sdk
+    # examples/sleepy_devices/light_sleep_end_device (esp_pm_config_t
+    # {max_freq_mhz = min_freq_mhz = cur_cpu_freq_mhz, light_sleep_enable = true}).
+    cpu_min_mhz: 160
+    cpu_max_mhz: 160
+    console: none
+    log_level: none
+    pm_enable: true
+  ESP0:
+    protocol: esphome
+    role: baseline
+    power_save_mode: none
+    power_management: false
+    platform: none
+    enable_light_sleep: false
+    cpu_min_mhz: 160
+    cpu_max_mhz: 160
+    logger: none
+    web_server: false
+    ota: false
+  ESP1:
+    protocol: esphome
+    role: wifi_light_sleep
+    power_save_mode: light
+    power_management: true
+    platform: esp32_power_management
+    enable_light_sleep: true
+    cpu_min_mhz: 160
+    cpu_max_mhz: 160
+    logger: none
+    web_server: false
+    ota: false
+  ESP1b:
+    protocol: esphome
+    role: deep_sleep_pilot
+    # deep sleep 与 light sleep 不叠加（ESPHome 文档明确警告不要同时启用），
+    # pilot 只回答“deep sleep 是否比 light sleep 更差/更好”。
+    power_save_mode: none
+    power_management: false
+    platform: none
+    enable_light_sleep: false
+    cpu_min_mhz: 160
+    cpu_max_mhz: 160
+    deep_sleep: true
+    run_duration_s: 10
+    sleep_duration_s: 50
+    logger: none
+    web_server: false
+    ota: false

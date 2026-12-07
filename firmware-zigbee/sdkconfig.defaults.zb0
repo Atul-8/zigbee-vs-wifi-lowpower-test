@@ -1,0 +1,32 @@
+# ZB0 = always-powered BASELINE variant.
+#
+# Contract (see README.md "Variant matrix"):
+#   * CPU 160 MHz, no DFS                              -> CONFIG_PM_ENABLE off
+#   * no light sleep / tickless idle                   -> CONFIG_FREERTOS_USE_TICKLESS_IDLE off
+#   * RxOnWhenIdle = 1 (stack default), radio always on-> no esp_zb_set_rx_on_when_idle() call
+#   * metering build: NO console, NO logs
+#
+# Everything else (BME680 profile, 60 s sample+report, endpoint/cluster/attribute map)
+# is byte-identical to ZB1 because it lives in shared sources, not in sdkconfig.
+
+#
+# Power management OFF (this is the whole point of the baseline variant).
+#
+# CONFIG_PM_ENABLE is not set
+# CONFIG_FREERTOS_USE_TICKLESS_IDLE is not set
+
+#
+# Metering build: no console, no logs.
+#
+# CONFIG_ESP_CONSOLE_NONE only removes the PRIMARY console. The secondary console
+# choice defaults to USB-Serial/JTAG on this SoC, which keeps the USJ driver (and its
+# PM_NO_LIGHT_SLEEP behaviour) in the image, so it must be disabled explicitly.
+#
+CONFIG_ESP_CONSOLE_NONE=y
+CONFIG_ESP_CONSOLE_SECONDARY_NONE=y
+CONFIG_LOG_DEFAULT_LEVEL_NONE=y
+
+#
+# Variant selector consumed by main/app_main.c (see main/Kconfig.projbuild).
+#
+# CONFIG_ZB_VARIANT_LOW_POWER is not set

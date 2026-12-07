@@ -1,0 +1,18 @@
+# Core tooling for the experiment contract (tools/gen_configs.py,
+# tools/check_parity.py) and the analysis pipeline.
+pyyaml
+numpy
+pyserial
+
+# Optional: plots for reports. The contract/parity tests do not need it.
+# matplotlib
+
+# Optional: alternative test runner. The test suite uses the stdlib unittest:
+#   python -m unittest discover -s tools/tests -v
+# pytest
+
+# Optional: ESPHome 2026.11 config validation. Install it inside
+# firmware-esphome/.venv rather than the umbrella venv:
+#   python -m venv firmware-esphome/.venv
+#   firmware-esphome/.venv/Scripts/python -m pip install esphome
+# esphome

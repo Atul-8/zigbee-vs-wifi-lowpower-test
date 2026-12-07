@@ -1,0 +1,17 @@
+# ESPHome 构建目录（含 sdkconfig、编译产物）
+.esphome/
+# 真实凭据
+secrets.yaml
+variants/secrets.yaml
+# 固件/中间产物
+*.bin
+*.elf
+*.hex
+*.map
+# 本机 Python 环境（validate.ps1 -Install 会创建）
+.venv/
+__pycache__/
+*.pyc
+# 校验/编译日志
+*.log
+.validate-out/

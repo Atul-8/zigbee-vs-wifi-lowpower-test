@@ -1,0 +1,13 @@
+# Normalize text files to LF in the working tree on every platform.
+# Generated artifacts and parity checks compare exact bytes, so CRLF must not
+# leak in through core.autocrlf=true on Windows.
+* text=auto eol=lf
+
+# Binary payloads must never be normalized.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.bin binary
+*.pdf binary
+*.zip binary
+*.gz binary

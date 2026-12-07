@@ -1,0 +1,54 @@
+# AUTO-GENERATED, DO NOT EDIT.
+#
+# Source: experiment.yaml (schema_version: 1)
+# Generator: tools/gen_configs.py
+# Target: ESPHome 2026.11 syntax
+#
+# This package owns i2c and the single bme680 platform. Variant files
+# must !include it and must not define i2c or sensor themselves.
+
+substitutions:
+  exp_sample_interval: "60s"
+  exp_report_interval: "60s"
+  exp_warmup_samples: "3"
+  exp_warmup_seconds: "180s"
+  exp_settle_before_window: "180s"
+  exp_window: "600s"
+  exp_replicates: "2"
+  exp_i2c_sda: "GPIO9"
+  exp_i2c_scl: "GPIO10"
+  exp_i2c_frequency: "100kHz"
+  exp_i2c_address: "0x76"
+  exp_os_temperature: "8X"
+  exp_os_pressure: "4X"
+  exp_os_humidity: "4X"
+  exp_iir_filter: "3X"
+  exp_heater_temperature: "320"
+  exp_heater_duration: "150ms"
+  exp_heater_enabled: "true"
+
+i2c:
+  sda: ${exp_i2c_sda}
+  scl: ${exp_i2c_scl}
+  frequency: ${exp_i2c_frequency}
+  scan: false
+
+sensor:
+  - platform: bme680
+    address: ${exp_i2c_address}
+    iir_filter: ${exp_iir_filter}
+    update_interval: ${exp_sample_interval}
+    heater:
+      temperature: ${exp_heater_temperature}
+      duration: ${exp_heater_duration}
+    temperature:
+      name: exp_temperature
+      oversampling: ${exp_os_temperature}
+    pressure:
+      name: exp_pressure
+      oversampling: ${exp_os_pressure}
+    humidity:
+      name: exp_humidity
+      oversampling: ${exp_os_humidity}
+    gas_resistance:
+      name: exp_gas_resistance

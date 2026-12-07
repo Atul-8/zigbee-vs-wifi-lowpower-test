@@ -1,0 +1,113 @@
+# ZB1 = LOW-POWER variant (sleepy end device).
+#
+# Contract (see README.md "Variant matrix"): the ZB1 fragment may only touch the
+# low-power knobs, nothing else.
+#   1. CONFIG_PM_ENABLE=y + CONFIG_FREERTOS_USE_TICKLESS_IDLE=y  (automatic light sleep)
+#   2. esp_pm_configure({max=160, min=160, light_sleep_enable=true}) before the stack starts
+#   3. esp_zb_set_rx_on_when_idle(false) BEFORE esp_zb_start()
+#   4. ED keep_alive (poll) = 5000 ms
+# plus the metering-build console/log-off settings, which are identical in ZB0.
+#
+# The sleep configuration below is a literal copy of the official esp-zigbee-sdk
+# example examples/sleepy_devices/light_sleep_end_device/sdkconfig.defaults
+# (plus that example's sdkconfig.defaults.esp32c6 entry CONFIG_ESP_PHY_MAC_BB_PD=y,
+# which is a valid ESP32-C5 symbol as well). Rationale: ZB1 must sleep exactly like
+# the vendor reference, not like a locally invented variant. The official set adds,
+# relative to the previous ZB1 fragment:
+#   - FREERTOS_HZ=1000            (official tick; ZB0 keeps the IDF default 100 Hz)
+#   - PM_POWER_DOWN_PERIPHERAL_IN_LIGHT_SLEEP=y  (peripheral power domain off)
+#   - ESP_PHY_MAC_BB_PD=y                        (MAC/BB power domain off)
+#   - PM_SLP_DISABLE_GPIO is not set in the vendor example, but IDF's
+#     ESP_SLEEP_GPIO_RESET_WORKAROUND selects it anyway (see 3b below)
+#   - ESP_SLEEP_POWER_DOWN_FLASH=y               (inert on C5, see 3a below)
+# Everything else (BME680 profile, 60 s sample+report, endpoint/cluster/attribute map,
+# device model strings) is byte-identical to ZB0 because it lives in shared sources
+# or in the plain IDF defaults.
+
+#
+# Zigbee (same values as sdkconfig.defaults; repeated here so the low-power set can be
+# compared entry-by-entry with the vendor example).
+#
+CONFIG_ZB_ENABLED=y
+CONFIG_ZB_ZED=y
+
+#
+# 1. Power management ON: automatic light sleep via tickless idle.
+#
+CONFIG_PM_ENABLE=y
+CONFIG_FREERTOS_USE_TICKLESS_IDLE=y
+
+#
+# 1b. Power down the 802.15.4 module during automatic light sleep.
+#
+#     Without this the radio/modem power domain stays powered through every light-sleep
+#     period, which voids the "sleepy end device" measurement: PM + RxOnWhenIdle=0 alone
+#     only sleep the CPU. (IDF: "Enabling this option allows the IEEE802.15.4 module to
+#     be powered down during automatic light sleep".) ZB0 must NOT set it - it has no PM
+#     and the symbol depends on PM_ENABLE.
+#
+CONFIG_IEEE802154_SLEEP_ENABLE=y
+
+#
+# 2. Official light-sleep set (vendor example values).
+#
+#     PM_POWER_DOWN_PERIPHERAL_IN_LIGHT_SLEEP: power down the peripheral power domain
+#     during light sleep (IDF: PERIPH power domain is off in light sleep).
+#     ESP_PHY_MAC_BB_PD: power down the PHY MAC/BB domain (vendor C6 entry, also a valid
+#     ESP32-C5 symbol) - without it the Wi-Fi/15.4 baseband stays powered.
+#     FREERTOS_HZ=1000: official tick rate, kept for parity with the vendor example.
+#     ZB0 keeps the IDF default 100 Hz; this is part of the low-power strategy factor
+#     and is the one entry that changes scheduler granularity between the two variants.
+#
+CONFIG_PM_POWER_DOWN_PERIPHERAL_IN_LIGHT_SLEEP=y
+CONFIG_ESP_PHY_MAC_BB_PD=y
+CONFIG_FREERTOS_HZ=1000
+
+#
+# 3. Two official lines that do NOT take effect on ESP32-C5 / this Kconfig tree.
+#    Both are kept verbatim for parity with the vendor example, and both are
+#    documented here with the evidence, because "written in sdkconfig.defaults" and
+#    "present in the generated sdkconfig" are different things (verified on the
+#    esp32c5 build).
+#
+# 3a. CONFIG_ESP_SLEEP_POWER_DOWN_FLASH=y (vendor example, C6)
+#     Not available on ESP32-C5: IDF 6.1 esp_hw_support/Kconfig:80 gates it with
+#     "depends on !SOC_PM_FLASH_KEEP_POWER_IN_LSLP", and C5 defines
+#     SOC_PM_FLASH_KEEP_POWER_IN_LSLP=1 (soc/esp32c5/include/soc/soc_caps.h:596:
+#     "keep flash on in light sleep to reduce wake latency and current leakage").
+#     Kconfig prints a notice and drops the value:
+#       "ESP_SLEEP_POWER_DOWN_FLASH has user-set value y ... but is not visible"
+#     => the ESP32-C5 hardware keeps flash powered in light sleep by design; nothing
+#     to configure. C6 (where the value is selectable) can still power it down.
+#
+CONFIG_ESP_SLEEP_POWER_DOWN_FLASH=y
+
+# 3b. GPIO handling in light sleep
+#     The vendor example does not mention PM_SLP_DISABLE_GPIO; its effective value
+#     comes from IDF defaults: ESP_SLEEP_GPIO_RESET_WORKAROUND (default y for every
+#     target except ESP32/ESP32S2) has
+#       "select PM_SLP_DISABLE_GPIO if FREERTOS_USE_TICKLESS_IDLE"
+#     (esp_hw_support/Kconfig:146), and a "select" overrides what a defaults file asks
+#     for. So on C5 with tickless idle the effective value is PM_SLP_DISABLE_GPIO=y -
+#     the same as the vendor reference - and the line below is inert (verified:
+#     CONFIG_PM_SLP_DISABLE_GPIO=y in build/zb1-official/sdkconfig).
+#     To actually keep GPIO states in light sleep, ESP_SLEEP_GPIO_RESET_WORKAROUND
+#     would also have to be disabled; that is not done here, because it would deviate
+#     from the vendor reference and removes the ESD/GPIO-reset workaround.
+# CONFIG_PM_SLP_DISABLE_GPIO is not set
+
+#
+# Metering build: no console, no logs (same as ZB0).
+#
+# Both console channels are disabled: the primary one AND the secondary console
+# (which otherwise defaults to USB-Serial/JTAG and keeps that driver -- and its
+# interaction with light sleep -- in the image).
+#
+CONFIG_ESP_CONSOLE_NONE=y
+CONFIG_ESP_CONSOLE_SECONDARY_NONE=y
+CONFIG_LOG_DEFAULT_LEVEL_NONE=y
+
+#
+# Variant selector consumed by main/app_main.c (see main/Kconfig.projbuild).
+#
+CONFIG_ZB_VARIANT_LOW_POWER=y

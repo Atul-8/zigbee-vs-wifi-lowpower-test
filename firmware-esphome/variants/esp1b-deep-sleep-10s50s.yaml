@@ -1,0 +1,21 @@
+# ESP1b — deep sleep（10s/50s 作废版）
+#
+# 此版本 run_duration=10s 不足以完成 5GHz Wi-Fi 关联 + DHCP + API 上报，
+# 实测上报失败（TCP 6053 从未开放），数据作废。保留仅用于复现该结论。
+#
+# 有效版见 esp1b-deep-sleep.yaml（run 15s / sleep 45s）。
+
+packages:
+  base: !include ../common/base.yaml
+  experiment: !include ../packages/experiment.generated.yaml
+
+esphome:
+  name: esp1b-deep-sleep-10s50s
+  friendly_name: ESP1b Deep Sleep (10s/50s, void)
+
+wifi:
+  power_save_mode: none
+
+deep_sleep:
+  run_duration: 10s
+  sleep_duration: 50s

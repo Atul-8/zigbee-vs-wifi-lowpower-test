@@ -1,0 +1,22 @@
+# 排障基线 — 不计入实验（会初始化 USB Serial/JTAG 控制台，功耗无意义）
+#
+# 用途：只有这台做 USB 串口日志排障；烧到另一块板或同一块板，仅用于确认
+# 供电/接线/I2C 地址/传感器是否工作，测量时一律烧 esp0/esp1/esp1b。
+#
+# 除 logger 外与 ESP0 相同（wifi power_save_mode: none）。
+
+packages:
+  base: !include ../common/base.yaml
+  experiment: !include ../packages/experiment.generated.yaml
+
+esphome:
+  name: debug-usb-logs
+  friendly_name: ESP Debug USB Logs
+
+wifi:
+  power_save_mode: none
+
+logger:
+  level: DEBUG
+  baud_rate: 115200
+  hardware_uart: USB_SERIAL_JTAG

@@ -1,0 +1,9 @@
+# Reproducible line endings for every build host (Windows edit host, Linux build
+# host): text files are stored with LF in the repository and checked out with LF
+# everywhere, so a generated artifact hashed on one host matches the other.
+* text=auto eol=lf
+
+# Never touch binary payloads.
+*.bin binary
+*.a binary
+*.png binary

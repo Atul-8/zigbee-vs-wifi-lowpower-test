@@ -1,0 +1,27 @@
+# ESP1b — deep sleep pilot（不进主表，只用于回答一个问题：
+#   「在 60s 级上报周期下，deep sleep 是否比 light sleep 更差/更好？」）
+#
+# 功耗策略：
+#   * deep_sleep: run_duration 10s + sleep_duration 50s → 名义周期 60s，
+#     实际周期 ≈ 60s + 唤醒/启动耗时（见 README「deep sleep 注意事项」）
+#   * Wi-Fi 保持 ESP0 基线设置（power_save_mode: none）：deep sleep 已经是
+#     比 light sleep 更激进的省电手段，再叠加 power_management
+#     （platform: esp32_power_management）只会改变「醒着的 10s」，破坏单变量比较
+#   * 无 logger / web_server / ota（与 ESP0/ESP1 一致）
+#
+# 除功耗策略与该 deep_sleep 段外，与 ESP0 不得有差异。
+
+packages:
+  base: !include ../common/base.yaml
+  experiment: !include ../packages/experiment.generated.yaml
+
+esphome:
+  name: esp1b-deep-sleep
+  friendly_name: ESP1b Deep Sleep (pilot)
+
+wifi:
+  power_save_mode: none
+
+deep_sleep:
+  run_duration: 15s
+  sleep_duration: 45s

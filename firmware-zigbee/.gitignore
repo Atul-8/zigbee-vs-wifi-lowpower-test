@@ -1,0 +1,22 @@
+# Build artifacts (one directory per variant: build/zb0, build/zb1, build/zb1-debug)
+build/
+build*/
+sdkconfig
+sdkconfig.old
+sdkconfig.ci
+
+# IDF component manager: the Zigbee stack is vendored per build host
+# (scripts/vendor_deps.ps1) and must not be committed. The resolved dependency
+# lock IS committed: it pins esp-zigbee-lib 2.1.0 + idf 6.1.0 so offline builds and
+# the parity checks see the same component set.
+managed_components/
+
+# Local Python / editor / OS noise
+.venv/
+__pycache__/
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+*.log

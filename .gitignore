@@ -1,0 +1,39 @@
+# --- Experiment outputs -----------------------------------------------------
+# Raw captures, per-run notes and generated reports are local artifacts.
+runs/
+
+# Local bare origins used by the two firmware submodules for offline development.
+# Publishing requires `git submodule sync` against real remotes; see README.
+.remotes/
+
+# --- Python ----------------------------------------------------------------
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# --- ESPHome / PlatformIO caches -------------------------------------------
+.esphome/
+.pio/
+
+# --- Generator scratch -----------------------------------------------------
+generated/*.tmp
+
+# NOTE: firmware-zigbee/ and firmware-esphome/ are git submodules with their own
+# .gitignore files. Do not add broad patterns here (build/, managed_components/,
+# etc.) that would hide their tracked content if the submodules are vendored.
+# Local reference clones and accidental root IDF configs
+.tools/
+/sdkconfig.defaults
+/sdkconfig.defaults.*
+
+
+tools/esp_subscribe_out.txt
+
+# AI-workflow artifacts (not part of the public project)
+.ai/
+AGENTS.md
+todo.md
+

@@ -1,0 +1,69 @@
+menu "Zigbee env-sensor experiment"
+
+    config ZB_VARIANT_LOW_POWER
+        bool "Low-power variant (ZB1: PM light sleep + RxOnWhenIdle=0 + 5 s poll)"
+        default n
+        help
+            Selects the low-power code path in main/app_main.c:
+
+              n  ZB0 baseline : CPU 160 MHz, no power management, RxOnWhenIdle=1,
+                                radio always on, ED poll keep_alive 3000 ms.
+              y  ZB1 low power: CONFIG_PM_ENABLE + tickless idle, esp_pm_configure()
+                                {160, 40, light_sleep=true}, esp_zb_set_rx_on_when_idle(false)
+                                before esp_zb_start(), ED poll keep_alive 5000 ms.
+
+            This symbol is set by sdkconfig.defaults.zb0 / sdkconfig.defaults.zb1; it
+            must never be flipped by hand for a metering run, because the build
+            scripts and the parity checks key off the variant fragment.
+
+    config ENV_FALLBACK_I2C_SDA
+        int "I2C SDA GPIO (fallback)"
+        default 10
+        help
+            Fallback only: used when main/experiment_config.h (generated from
+            experiment.yaml by tools/gen_configs.py) does not define
+            EXP_I2C_SDA_GPIO. The default matches experiment_config.h.
+
+    config ENV_FALLBACK_I2C_SCL
+        int "I2C SCL GPIO (fallback)"
+        default 9
+        help
+            Fallback only, see ENV_FALLBACK_I2C_SDA. Default matches
+            EXP_I2C_SCL_GPIO in experiment_config.h.
+
+    config ENV_FALLBACK_I2C_HZ
+        int "I2C clock frequency in Hz (fallback)"
+        default 100000
+        help
+            Fallback only, see ENV_FALLBACK_I2C_SDA. Default matches EXP_I2C_HZ.
+
+    config ENV_FALLBACK_I2C_ADDR
+        hex "I2C 7-bit address (fallback)"
+        default 0x76
+        help
+            Fallback only, see ENV_FALLBACK_I2C_SDA. Default matches EXP_I2C_ADDR.
+
+    config ENV_FALLBACK_SAMPLE_INTERVAL_MS
+        int "BME680 sample period in ms (fallback)"
+        default 60000
+        help
+            Fallback only, see ENV_FALLBACK_I2C_SDA. Default matches
+            EXP_SAMPLE_INTERVAL_MS. Gas is measured on every sample, so there is
+            deliberately no separate gas interval knob.
+
+    config ENV_FALLBACK_REPORT_INTERVAL_MS
+        int "ZCL report period in ms (fallback)"
+        default 60000
+        help
+            Fallback only, see ENV_FALLBACK_I2C_SDA. Default matches
+            EXP_REPORT_INTERVAL_MS: exactly one report set per sample, no
+            change-triggered extra reports.
+
+    config ENV_FALLBACK_WARMUP_SAMPLES
+        int "Discarded warm-up samples (fallback)"
+        default 3
+        help
+            Fallback only, see ENV_FALLBACK_I2C_SDA. Default matches
+            EXP_WARMUP_SAMPLES.
+
+endmenu

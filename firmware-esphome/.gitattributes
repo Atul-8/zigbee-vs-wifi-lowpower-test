@@ -1,0 +1,6 @@
+# 统一换行：仓库内容一律 LF（避免 Windows 检出 CRLF 导致 diff/哈希漂移）
+* text=auto eol=lf
+
+# 二进制文件不做文本转换
+*.bin binary
+*.png binary

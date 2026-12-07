@@ -1,0 +1,57 @@
+# Base sdkconfig for BOTH variants. Everything that must be identical between ZB0
+# and ZB1 lives here; the variant fragments (sdkconfig.defaults.zb0 / .zb1) are
+# applied on top and may only touch the low-power knobs listed in README.md.
+#
+# Target / toolchain expectations: ESP-IDF v6.1, target esp32c5,
+# espressif/esp-zigbee-lib 2.1.0 (see main/idf_component.yml).
+
+#
+# Target
+#
+CONFIG_IDF_TARGET="esp32c5"
+
+#
+# Flash: the XIAO ESP32-C5 module has 8 MB.
+#
+CONFIG_ESPTOOLPY_FLASHSIZE_8MB=y
+
+#
+# Partition table (Zigbee layout, see partitions.csv)
+#
+CONFIG_PARTITION_TABLE_CUSTOM=y
+CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions.csv"
+
+#
+# Zigbee
+#
+CONFIG_ZB_ENABLED=y
+CONFIG_ZB_ZED=y
+# esp_zb_* (SDK 1.x compatible) API: the device model code is written against it.
+CONFIG_ZB_SDK_1xx=y
+
+#
+# CPU: both variants run the application cores at 160 MHz.
+#
+# CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ is a Kconfig CHOICE on the ESP32-C5
+# (80 / 160 / 240 MHz). A numeric assignment like CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ=160
+# is silently ignored by Kconfig -- the choice member has to be selected, otherwise
+# the C5 default (240 MHz) wins and the baseline comparison is invalid.
+#
+CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ_160=y
+
+#
+# No Bluetooth in this firmware: the only radio is 802.15.4.
+#
+CONFIG_BT_ENABLED=n
+#
+# NOTE on Wi-Fi: CONFIG_ESP_WIFI_ENABLED is a hidden symbol
+# ("bool / default y if SOC_WIFI_SUPPORTED") on this target, so it cannot be turned
+# off here and the Wi-Fi library stays linked. The firmware never initialises Wi-Fi
+# (no esp_wifi_* / esp_netif calls in main/ or components/), so the Wi-Fi stack is
+# inert; see README.md "Known risks".
+#
+
+#
+# No OTA in the comparison firmware (single `factory` app partition).
+#
+CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE=n

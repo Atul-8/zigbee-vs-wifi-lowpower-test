@@ -1,0 +1,10 @@
+## IDF Component Manager manifest.
+##
+## The Zigbee stack is a pre-built Espressif library, so the build machine needs
+## either network access to components.espressif.com or a vendored copy in
+## managed_components/ (see scripts/vendor_deps.ps1).
+dependencies:
+  idf:
+    version: ">=6.1"
+  espressif/esp-zigbee-lib:
+    version: "~2.1.0"
